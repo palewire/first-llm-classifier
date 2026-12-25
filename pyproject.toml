@@ -36,14 +36,12 @@ dev = [
     "ipykernel",
     "ipywidgets",
     "pre-commit",
+    "pytest",
+    "pytest-timeout",
     "ruff",
     "tabulate",
     "ty",
     "zizmor",
-]
-test = [
-    "pytest",
-    "pytest-timeout",
 ]
 
 [tool.setuptools]
