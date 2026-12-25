@@ -19,7 +19,7 @@ cd first-llm-classifer
 Install the dependencies using uv:
 
 ```bash
-uv sync
+make bootstrap
 ```
 
 ## Contributing
@@ -31,3 +31,5 @@ make serve
 ```
 
 Once it starts, visit [localhost:8000](http://localhost:8000) in your browser. Edits made in the `docs/` folder will appear immediately. Commit your changes to a branch and then submit a pull request to the source repository.
+
+Before you open a pull request, run `make verify`. It runs the lint, type and workflow checks, the tests and a strict documentation build.

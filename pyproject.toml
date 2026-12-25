@@ -23,7 +23,7 @@ dependencies = [
     "sphinx-autobuild",
     "sphinx-copybutton",
     "myst-parser",
-    "sphinx-palewire-theme>=0.1.10",
+    "sphinx-palewire-theme>=0.2.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -32,11 +32,16 @@ classifiers = [
 
 [dependency-groups]
 dev = [
-    "pre-commit",
+    "click",
     "ipykernel",
     "ipywidgets",
-    "tabulate",
+    "pre-commit",
     "pytest",
+    "pytest-timeout",
+    "ruff",
+    "tabulate",
+    "ty",
+    "zizmor",
 ]
 
 [tool.setuptools]
@@ -44,3 +49,74 @@ packages = []
 py-modules = [
     "download",
 ]
+
+[tool.ruff]
+target-version = "py313"
+# The download script is code that students run while they follow the lessons,
+# and the Markdown pages show it, so the style checks leave it as the lessons
+# show it. The notebook mirrors the tutorial text.
+extend-exclude = ["download.py", "docs/*.md", "README.md", "tests/notebook.ipynb"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "B",    # flake8-bugbear
+    "W",    # pycodestyle warnings
+    "I",    # isort - import sorting
+    "UP",   # pyupgrade - modern Python idioms
+    "S",    # flake8-bandit - security issues
+    "SIM",  # flake8-simplify
+    "PTH",  # flake8-use-pathlib
+    "RUF",  # ruff-specific rules
+    "D",    # pydocstyle - docstring style
+]
+ignore = [
+    "E501",    # Line length
+    "S101",    # Allow assert
+    "S404",    # Allow subprocess
+    "SIM103",  # Allow for True/False returns after a test
+    "SIM108",  # Don't force ternary expressions
+    "RUF005",  # Allow for adding lists
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "D",       # Docstrings
+    "S105",    # Possible hardcoded password
+    "S108",    # Temp directory
+]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pytest.ini_options]
+addopts = ["--strict-config", "--strict-markers"]
+testpaths = ["tests"]
+python_files = "test_*.py"
+timeout = 60
+xfail_strict = true
+markers = [
+    "unit: Unit tests",
+    "component: Component tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+]
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.src]
+# The tutorial script is left as the lessons show it.
+include = ["scripts", "tests"]
+exclude = [".venv/**", ".github/**", "**/__pycache__"]
+
+[tool.ty.rules]
+invalid-argument-type = "error"
+invalid-assignment = "error"
+missing-attribute = "error"
+possibly-missing-attribute = "error"
+unused-ignore-comment = "error"

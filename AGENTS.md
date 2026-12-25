@@ -13,16 +13,24 @@ This is not a library or application.
 - **Python 3.13** (pinned in `.python-version`)
 - **uv** for dependency management (`uv sync` to install)
 - **Sphinx** with **MyST parser** for documentation (Markdown, not reStructuredText)
-- **ruff** for linting and formatting
+- **ruff** for linting and formatting, **ty** for type checks, **zizmor** for workflow checks
 - **pytest** for testing
 - **pre-commit** for git hooks
 
 ## Setup
 
 ```bash
-uv sync          # Install all dependencies
+make bootstrap   # Prepare this checkout and install locked dependencies
 make serve       # Start live-preview docs server at localhost:8000
+make check       # Fast lint, format, type and workflow checks
+make verify      # Everything CI runs: checks, tests and a strict docs build
 ```
+
+## Rules for this repository
+
+- **Do not change tutorial text, code samples, or the commands the tutorial teaches** unless the task asks for it. If a lint or type rule would rewrite teaching code, exclude the file in `pyproject.toml` (see `[tool.ruff]` and `[tool.ty.src]`) and say so in the pull request. `download.py`, the docs pages, the README and `tests/notebook.ipynb` are left out of Ruff and the pre-commit style hooks for that reason.
+- The `Documentation` workflow deploys to S3 on every push to `main`. Never dispatch it or merge to `main` without a person's approval.
+- The tutorial uses LLM services (OpenAI, Anthropic, Groq, Hugging Face). Tests never call them. Never commit `.env` files or API keys, and never put a key in a docs page that gets built.
 
 ## Documentation conventions
 
@@ -73,7 +81,7 @@ The project enables `attrs_block` and `colon_fence` MyST extensions. Use `{note}
 Run tests with:
 
 ```bash
-uv run pytest tests/ -v
+make test
 ```
 
 The test suite (`tests/test_docs_python.py`) validates that every Python code block in the documentation is syntactically valid. It parses all ` ```python ` blocks from `docs/*.md` and runs `ast.parse` on each one. Partial snippets (all-indented blocks or single-line definitions) are automatically skipped.
@@ -85,10 +93,12 @@ If you add or modify code blocks in the docs, run the tests to verify they parse
 Always run pre-commit hooks after making changes:
 
 ```bash
-uv run pre-commit run --all-files
+make hooks
 ```
 
-Configured hooks: ruff lint + format, trailing whitespace, end-of-file fixer, YAML/TOML/JSON/AST checks, merge conflict detection, debug statement checks, and large file guards (99 MB limit).
+Configured hooks: ruff lint + format, actionlint, detect-secrets, codespell, zizmor, ty (on push), and the usual whitespace, YAML/TOML/JSON/AST, private key and large file checks (99 MB limit). The tutorial text is left out of the style hooks.
+
+Suppressing a lint rule needs a reason in `pyproject.toml` (per-file ignores), and `make check` fails if suppressions grow past `scripts/suppression_baseline.json`.
 
 ## CI pipeline
 
@@ -97,3 +107,5 @@ GitHub Actions (`.github/workflows/docs.yaml`) runs on every push:
 1. **Test** — `uv run pytest tests/ -v`
 2. **Build** — `sphinx-build -M html ./docs ./_build/`
 3. **Deploy** — uploads to S3 (main branch only)
+
+`.github/workflows/checks.yaml` runs `make check` and `make test`. CodeQL, Scorecard and an agent-skill validation workflow also run.
