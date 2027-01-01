@@ -11,7 +11,7 @@ If you are using [GitHub Codespaces](github-codespaces.md), these libraries are 
 A common way to install packages inside your notebook's virtual environment is to run `uv add` in a cell. The `!` is a shortcut that allows you to run terminal commands. You can put the two together like:
 
 ```text
-!uv add huggingface_hub tqdm ipywidgets pydantic pandas tenacity scikit-learn matplotlib
+!uv add huggingface_hub tqdm ipywidgets pydantic pandas stamina scikit-learn matplotlib
 ```
 
 Drop that into the first cell of a new notebook and hit the play button in the top toolbar. You should see something like this:
